@@ -7,6 +7,13 @@ var crates: Array[RigidBody3D] = []
 var gate: StaticBody3D
 var hint: Label
 var opened := false
+var supplies: Dictionary = {}
+var collected: Array[String] = []
+var repaired := false
+var arm: Node3D
+var rain: GPUParticles3D
+var visual: Node3D
+var finished := false
 var touch := {"left": false, "right": false, "jump": false, "act": false}
 func material(c: Color) -> StandardMaterial3D:
 	var m = StandardMaterial3D.new()
@@ -28,7 +35,7 @@ func solid(p: Vector3, size: Vector3, c: Color, movable := false):
 	if movable:
 		n = RigidBody3D.new()
 		n.mass = 2
-		crates.append(n)
+		crates.append(n as RigidBody3D)
 	else:
 		n = StaticBody3D.new()
 	add_child(n)
@@ -91,20 +98,29 @@ func _ready():
 	capsule.height = 1.0
 	col.shape = capsule
 	hero.add_child(col)
+	visual = Node3D.new()
+	hero.add_child(visual)
 	var fur = Color("#778b9c")
-	ball(hero,Vector3(0,0,0),Vector3(0.58,0.68,0.45),fur)
-	ball(hero,Vector3(0,0.48,0),Vector3(0.65,0.6,0.55),fur)
+	ball(visual,Vector3(0,0,0),Vector3(0.58,0.68,0.45),fur)
+	ball(visual,Vector3(0,0.48,0),Vector3(0.65,0.6,0.55),fur)
 	for side in [-1,1]:
-		ball(hero,Vector3(side*0.25,0.72,0),Vector3(0.23,0.24,0.19),fur)
+		ball(visual,Vector3(side*0.25,0.72,0),Vector3(0.23,0.24,0.19),fur)
 		var leg = Node3D.new()
-		hero.add_child(leg)
+		visual.add_child(leg)
 		leg.position = Vector3(side*0.15,-0.23,0)
 		ball(leg,Vector3(0,-0.13,0),Vector3(0.24,0.36,0.26),fur)
 		legs.append(leg)
-	ball(hero,Vector3(0.14,0.53,0.25),Vector3(0.09,0.1,0.06),Color("#17171c"))
-	ball(hero,Vector3(0,0.38,0.26),Vector3(0.3,0.2,0.16),Color("#a3a6a1"))
-	ball(hero,Vector3(-0.35,0,0),Vector3(0.22,0.48,0.24),fur)
-	mesh_box(hero,Vector3(0,0,-0.29),Vector3(0.38,0.42,0.2),Color("#66503c"))
+	ball(visual,Vector3(0.14,0.53,0.25),Vector3(0.09,0.1,0.06),Color("#17171c"))
+	ball(visual,Vector3(0,0.38,0.26),Vector3(0.3,0.2,0.16),Color("#a3a6a1"))
+	ball(visual,Vector3(-0.35,0,0),Vector3(0.22,0.48,0.24),fur)
+	mesh_box(visual,Vector3(0,0,-0.29),Vector3(0.38,0.42,0.2),Color("#66503c"))
+	arm = ball(visual,Vector3(0.35,0,0),Vector3(0.22,0.48,0.24),fur)
+	arm.hide()
+	ball(visual,Vector3(0,0.42,0.35),Vector3(0.10,0.07,0.08),Color("#25232a"))
+	ball(visual,Vector3(-0.14,0.53,0.26),Vector3(0.12,0.12,0.04),Color("#41434b"))
+	for j in range(5):
+		mesh_box(visual,Vector3(-0.12+j*0.055,0.1,0.23),Vector3(0.025,0.07,0.025),Color("#b2a08a"))
+	build_details()
 	camera = Camera3D.new()
 	add_child(camera)
 	camera.position = Vector3(2,2.4,6)
@@ -115,7 +131,7 @@ func _ready():
 	hint = Label.new()
 	ui.add_child(hint)
 	hint.position = Vector2(20,20)
-	hint.text = "ЗАБЫТЫЙ | A/D — ходьба, пробел — прыжок, E — действие"
+	hint.text = "Глава 1. Обочина — найди лапу, иглу и нитку"
 	for i in range(4):
 		var key = ["left","right","act","jump"][i]
 		var button = Button.new()
@@ -128,6 +144,65 @@ func _ready():
 		button.offset_bottom = -20
 		button.button_down.connect(func(): touch[key]=true)
 		button.button_up.connect(func(): touch[key]=false)
+func build_details():
+	var rng = RandomNumberGenerator.new()
+	rng.seed = 187
+	for i in range(48):
+		var x = float(i)-3
+		mesh_box(self,Vector3(x,0.06,-1.85),Vector3(0.97,0.12,0.32),Color("#777778"))
+		for j in range(3):
+			var brick = Color("#51505a").lightened(rng.randf_range(-0.08,0.08))
+			mesh_box(self,Vector3(x+float(j%2)*0.18,0.45+float(j)*0.35,-2.46),Vector3(0.92,0.29,0.12),brick)
+		if i%3==0:
+			var puddle = mesh_box(self,Vector3(x,0.012,rng.randf_range(-1.3,1.3)),Vector3(rng.randf_range(0.5,1.5),0.015,0.65),Color("#364954"))
+			puddle.material_override.roughness = 0.13
+	for x in [8,19,29]:
+		mesh_box(self,Vector3(x,2.1,-2.42),Vector3(1.6,2.1,0.12),Color("#252c36"))
+		for j in range(4):
+			mesh_box(self,Vector3(x-0.6+j*0.4,2.1,-2.3),Vector3(0.055,2.1,0.12),Color("#77737a"))
+	for crate in crates:
+		for side in [-1,1]:
+			mesh_box(crate,Vector3(side*0.31,0,0.51),Vector3(0.12,0.8,0.04),Color("#453a32"))
+		for j in range(3):
+			mesh_box(crate,Vector3(0,-0.25+j*0.25,0.52),Vector3(0.8,0.025,0.04),Color("#44362b"))
+	for i in range(3):
+		var names = ["Лапа","Игла","Нитка"]
+		var item = Node3D.new()
+		add_child(item)
+		item.position = Vector3([3,16,26][i],0.22,0)
+		if i==0:
+			ball(item,Vector3.ZERO,Vector3(0.22,0.45,0.24),Color("#778b9c"))
+		elif i==1:
+			mesh_box(item,Vector3.ZERO,Vector3(0.32,0.025,0.025),Color("#c5d2dc"))
+		else:
+			ball(item,Vector3.ZERO,Vector3(0.22,0.22,0.22),Color("#b8936b"))
+		var tag = Label3D.new()
+		item.add_child(tag)
+		tag.position.y = 0.5
+		tag.text = names[i]
+		tag.font_size = 24
+		tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		supplies[names[i]] = item
+	mesh_box(self,Vector3(32,1.6,-0.6),Vector3(2.4,0.16,2.0),Color("#544b42"))
+	mesh_box(self,Vector3(31,0.8,-1.4),Vector3(0.14,1.6,0.14),Color("#544b42"))
+	mesh_box(self,Vector3(33,0.8,-1.4),Vector3(0.14,1.6,0.14),Color("#544b42"))
+	rain = GPUParticles3D.new()
+	add_child(rain)
+	rain.amount = 420
+	rain.lifetime = 1.1
+	var pm = ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(7,0.2,3)
+	pm.direction = Vector3(-0.15,-1,0)
+	pm.spread = 4
+	pm.initial_velocity_min = 5
+	pm.initial_velocity_max = 7
+	pm.gravity = Vector3(0,-3,0)
+	rain.process_material = pm
+	var drop = BoxMesh.new()
+	drop.size = Vector3(0.012,0.22,0.012)
+	drop.material = material(Color("#8197ac"))
+	rain.draw_pass_1 = drop
 func _physics_process(dt):
 	var direction: float = float(Input.is_physical_key_pressed(KEY_D) or touch.right)-float(Input.is_physical_key_pressed(KEY_A) or touch.left)
 	hero.velocity.x = move_toward(hero.velocity.x,direction*2.8,dt*12)
@@ -135,6 +210,25 @@ func _physics_process(dt):
 	if hero.is_on_floor() and (Input.is_physical_key_pressed(KEY_SPACE) or touch.jump):
 		hero.velocity.y = 5.2
 	hero.move_and_slide()
+	hero.position.z = 0
+	if direction != 0:
+		visual.rotation.y = lerp_angle(visual.rotation.y,direction*0.85,dt*8)
+	rain.position = Vector3(hero.position.x,5,0)
+	var act: bool = Input.is_physical_key_pressed(KEY_E) or touch.act
+	for key in supplies.keys():
+		var item: Node3D = supplies[key]
+		if is_instance_valid(item) and act and hero.position.distance_to(item.position)<1.1:
+			collected.append(key)
+			supplies.erase(key)
+			item.queue_free()
+			hint.text = "Найдено: "+key+"  |  "+str(collected.size())+"/3"
+	if act and hero.position.x>30 and hero.position.x<34 and collected.size()==3 and not repaired:
+		repaired = true
+		arm.show()
+		hint.text = "Лапа пришита. Теперь можно открыть проход."
+	if hero.position.x>39 and not finished:
+		finished = true
+		hint.text = "Глава 1 завершена. Продолжение — ливневая канализация."
 	if abs(hero.velocity.x)>0.1 and hero.is_on_floor():
 		phase += abs(hero.velocity.x)*dt*6
 	for i in range(legs.size()):
@@ -142,11 +236,11 @@ func _physics_process(dt):
 	for crate in crates:
 		if (Input.is_physical_key_pressed(KEY_E) or touch.act) and hero.position.distance_to(crate.position)<1.4:
 			crate.apply_central_force(Vector3(direction*18,0,0))
-	if hero.position.x>32 and (Input.is_physical_key_pressed(KEY_E) or touch.act) and not opened:
+	if hero.position.x>32 and (Input.is_physical_key_pressed(KEY_E) or touch.act) and not opened and repaired:
 		opened = true
 		gate.queue_free()
 		hint.text = "Проход открыт. Продолжай путь."
 	camera.position = camera.position.lerp(Vector3(hero.position.x+1.5,2.4,6),dt*4)
-	camera.look_at(Vector3(camera.position.x,1,0))
+	camera.look_at(Vector3(camera.position.x,0.85,0))
 	if hero.position.y < -5:
 		hero.position = Vector3(0,1,0)
