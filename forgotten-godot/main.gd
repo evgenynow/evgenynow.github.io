@@ -7,6 +7,7 @@ var crates: Array[RigidBody3D] = []
 var gate: StaticBody3D
 var hint: Label
 var opened := false
+var touch := {"left": false, "right": false, "jump": false, "act": false}
 func material(c: Color) -> StandardMaterial3D:
 	var m = StandardMaterial3D.new()
 	m.albedo_color = c
@@ -115,11 +116,23 @@ func _ready():
 	ui.add_child(hint)
 	hint.position = Vector2(20,20)
 	hint.text = "ЗАБЫТЫЙ | A/D — ходьба, пробел — прыжок, E — действие"
+	for i in range(4):
+		var key = ["left","right","act","jump"][i]
+		var button = Button.new()
+		ui.add_child(button)
+		button.text = ["◀","▶","Действие","↑"][i]
+		button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT if i<2 else Control.PRESET_BOTTOM_RIGHT)
+		button.offset_left = 20+i*85 if i<2 else -190+(i-2)*85
+		button.offset_right = button.offset_left+78
+		button.offset_top = -95
+		button.offset_bottom = -20
+		button.button_down.connect(func(): touch[key]=true)
+		button.button_up.connect(func(): touch[key]=false)
 func _physics_process(dt):
-	var direction = float(Input.is_physical_key_pressed(KEY_D))-float(Input.is_physical_key_pressed(KEY_A))
+	var direction: float = float(Input.is_physical_key_pressed(KEY_D) or touch.right)-float(Input.is_physical_key_pressed(KEY_A) or touch.left)
 	hero.velocity.x = move_toward(hero.velocity.x,direction*2.8,dt*12)
 	hero.velocity.y -= 9.8*dt
-	if hero.is_on_floor() and Input.is_physical_key_pressed(KEY_SPACE):
+	if hero.is_on_floor() and (Input.is_physical_key_pressed(KEY_SPACE) or touch.jump):
 		hero.velocity.y = 5.2
 	hero.move_and_slide()
 	if abs(hero.velocity.x)>0.1 and hero.is_on_floor():
@@ -127,9 +140,9 @@ func _physics_process(dt):
 	for i in range(legs.size()):
 		legs[i].rotation.z = sin(phase+i*PI)*0.5 if abs(direction)>0 else 0.0
 	for crate in crates:
-		if Input.is_physical_key_pressed(KEY_E) and hero.position.distance_to(crate.position)<1.4:
+		if (Input.is_physical_key_pressed(KEY_E) or touch.act) and hero.position.distance_to(crate.position)<1.4:
 			crate.apply_central_force(Vector3(direction*18,0,0))
-	if hero.position.x>32 and Input.is_physical_key_pressed(KEY_E) and not opened:
+	if hero.position.x>32 and (Input.is_physical_key_pressed(KEY_E) or touch.act) and not opened:
 		opened = true
 		gate.queue_free()
 		hint.text = "Проход открыт. Продолжай путь."
