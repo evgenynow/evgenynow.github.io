@@ -62,7 +62,7 @@ func _ready():
 	env.environment.background_color = Color("#171a19")
 	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.environment.ambient_light_color = Color("#9a9a8b")
-	env.environment.ambient_light_energy = 0.30
+	env.environment.ambient_light_energy = 0.38
 	env.environment.fog_enabled = true
 	env.environment.fog_light_color = Color("#343b38")
 	env.environment.fog_density = 0.055
@@ -72,7 +72,7 @@ func _ready():
 	sun.rotation_degrees = Vector3(-48,-35,0)
 	sun.light_color = Color("#b9b9aa")
 	sun.shadow_enabled = true
-	sun.light_energy = 0.48
+	sun.light_energy = 0.32
 	solid(Vector3(20,-0.25,0),Vector3(48,0.5,5),Color("#45413b"))
 	for i in range(24):
 		var x = float(i)*2-3
@@ -125,6 +125,7 @@ func _ready():
 	build_details()
 	landscape_pass()
 	street_pass()
+	industrial_pass()
 	art_pass()
 	cloth_pass()
 	camera = Camera3D.new()
@@ -132,7 +133,7 @@ func _ready():
 	camera.position = Vector3(2,2.4,6)
 	camera.look_at(Vector3(2,1,0))
 	camera.current = true
-	camera.fov = 48.0
+	camera.fov = 43.0
 	var grade = CanvasLayer.new()
 	grade.layer = 0
 	add_child(grade)
@@ -259,8 +260,8 @@ func _physics_process(dt):
 		opened = true
 		gate.queue_free()
 		hint.text = "Проход открыт. Продолжай путь."
-	camera.position = camera.position.lerp(Vector3(hero.position.x+1.4,2.2,7.8),dt*4)
-	camera.look_at(Vector3(camera.position.x,1.15,0))
+	camera.position = camera.position.lerp(Vector3(hero.position.x+1.7,2.6,9.0),dt*4)
+	camera.look_at(Vector3(camera.position.x,1.55,0))
 	if hero.position.y < -5:
 		hero.position = Vector3(0,1,0)
 
@@ -328,7 +329,7 @@ func landscape_pass():
 		mesh_box(self,Vector3(i*5-8,h/2,-9),Vector3(4.6,h,3),Color("#403b38"))
 		for j in range(4):
 			mesh_box(self,Vector3(i*5-8,1.5+j*1.1,-7.45),Vector3(0.5,0.65,0.05),Color("#a17b4e"))
-	for x in [9,20,37]:
+	for x in [20]:
 		var trunk = mesh_box(self,Vector3(x,1.4,-2.05),Vector3(0.18,2.8,0.18),Color("#514335"))
 		for j in range(5):
 			ball(self,Vector3(x+rng.randf_range(-0.6,0.6),2.6+rng.randf_range(0,0.6),-2.0),Vector3(0.8,0.65,0.65),Color("#353b30"))
@@ -371,7 +372,7 @@ func street_pass():
 		cylinder_part(self,Vector3(x,0.018,0.7),0.48,0.025,Color("#514c43"))
 		for j in range(7):
 			mesh_box(self,Vector3(x-0.3+j*0.1,0.035,0.7),Vector3(0.025,0.018,0.6),Color("#282824"))
-	for x in [10,23,39]:
+	for x in [23]:
 		var car = Node3D.new()
 		add_child(car)
 		car.position = Vector3(x,0,4.7)
@@ -396,3 +397,41 @@ func cloth_pass():
 				mat.shader = shader
 				mat.set_shader_parameter("tint",c)
 				n.material_override = mat
+
+func industrial_pass():
+	# Distinct architectural spaces rather than repeating a single wall.
+	for x in [2,3,4,5,6]:
+		mesh_box(self,Vector3(x,0.12,-1.35),Vector3(0.94,0.24,0.7),Color("#514f45"))
+	for x in [10,11,12,13,14,15]:
+		mesh_box(self,Vector3(x,2.7,-2.36),Vector3(0.96,5.4,0.22),Color("#393c38"))
+		for j in range(5):
+			mesh_box(self,Vector3(x,0.55+j*1.1,-2.22),Vector3(0.96,0.035,0.06),Color("#232623"))
+	for x in [10,15]:
+		mesh_box(self,Vector3(x,2.8,-2.0),Vector3(0.28,5.6,0.4),Color("#282b29"))
+	for x in [17,18,19,20,21]:
+		for j in range(5):
+			mesh_box(self,Vector3(x-0.4+j*0.2,1.25,-1.9),Vector3(0.035,2.5,0.035),Color("#292d2a"))
+		mesh_box(self,Vector3(x,2.48,-1.9),Vector3(1,0.06,0.08),Color("#292d2a"))
+	for x in [25,26,27,28,29]:
+		mesh_box(self,Vector3(x,3.8,-1.1),Vector3(0.98,0.25,2.6),Color("#2b2e2b"))
+	for x in [25,29]:
+		mesh_box(self,Vector3(x,1.9,-0.95),Vector3(0.16,3.8,0.16),Color("#343632"))
+	for x in [6,16,24,34]:
+		var pipe = cylinder_part(self,Vector3(x,2.5,-2.1),0.14,5,Color("#4b4d46"))
+		for j in range(3):
+			cylinder_part(self,Vector3(x,0.8+j*1.6,-2.1),0.18,0.09,Color("#292c29"))
+	for x in [14,27,34]:
+		var light = SpotLight3D.new()
+		add_child(light)
+		light.position = Vector3(x,3.6,-1.4)
+		light.rotation_degrees = Vector3(-65,180,0)
+		light.light_color = Color("#d5d4bd")
+		light.light_energy = 2.8
+		light.spot_range = 6
+		light.spot_angle = 33
+		light.shadow_enabled = true
+	# A physical stepped route with a low ramp.
+	var ramp = solid(Vector3(11,0.16,0),Vector3(2.2,0.2,1.8),Color("#625e50"))
+	ramp.rotation_degrees.z = 8
+	solid(Vector3(12.8,0.31,0),Vector3(1.4,0.62,1.8),Color("#57554c"))
+	solid(Vector3(14,0.16,0),Vector3(1,0.32,1.8),Color("#57554c"))
