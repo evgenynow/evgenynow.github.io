@@ -59,23 +59,24 @@ func _ready():
 	var env = WorldEnvironment.new()
 	env.environment = Environment.new()
 	env.environment.background_mode = Environment.BG_COLOR
-	env.environment.background_color = Color("#28313e")
+	env.environment.background_color = Color("#171a19")
 	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.environment.ambient_light_color = Color("#b9a99a")
-	env.environment.ambient_light_energy = 0.48
+	env.environment.ambient_light_color = Color("#9a9a8b")
+	env.environment.ambient_light_energy = 0.30
 	env.environment.fog_enabled = true
-	env.environment.fog_light_color = Color("#526071")
-	env.environment.fog_density = 0.035
+	env.environment.fog_light_color = Color("#343b38")
+	env.environment.fog_density = 0.055
 	add_child(env)
 	var sun = DirectionalLight3D.new()
 	add_child(sun)
 	sun.rotation_degrees = Vector3(-48,-35,0)
-	sun.light_color = Color("#ddd0b7")
+	sun.light_color = Color("#b9b9aa")
 	sun.shadow_enabled = true
+	sun.light_energy = 0.48
 	solid(Vector3(20,-0.25,0),Vector3(48,0.5,5),Color("#45413b"))
 	for i in range(24):
 		var x = float(i)*2-3
-		solid(Vector3(x,3,-3),Vector3(1.97,6,0.5),Color("#765044").lightened(float(i%4)*0.035))
+		solid(Vector3(x,3,-3),Vector3(1.97,6,0.5),Color("#514b43").lightened(float(i%4)*0.035))
 		for j in range(8):
 			mesh_box(self,Vector3(x,float(j)*0.65+0.3,-2.73),Vector3(1.94,0.025,0.03),Color("#292e36"))
 		if i%4==0:
@@ -85,7 +86,7 @@ func _ready():
 			lamp.position = Vector3(x,3,-1.8)
 			lamp.light_color = Color("#e8b477")
 			lamp.omni_range = 5
-			lamp.light_energy = 2
+			lamp.light_energy = 0.85
 	for x in [5,13,22,30]:
 		solid(Vector3(x,0.4,0),Vector3(0.8,0.8,1.0),Color("#74614c"),true)
 	gate = solid(Vector3(35,1.5,0),Vector3(0.3,3,5),Color("#494139"))
@@ -131,6 +132,17 @@ func _ready():
 	camera.position = Vector3(2,2.4,6)
 	camera.look_at(Vector3(2,1,0))
 	camera.current = true
+	camera.fov = 48.0
+	var grade = CanvasLayer.new()
+	grade.layer = 0
+	add_child(grade)
+	var overlay = ColorRect.new()
+	grade.add_child(overlay)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var grading = ShaderMaterial.new()
+	grading.shader = preload("res://grade.gdshader")
+	overlay.material = grading
 	var ui = CanvasLayer.new()
 	add_child(ui)
 	hint = Label.new()
@@ -158,7 +170,7 @@ func build_details():
 		var x = float(i)-3
 		mesh_box(self,Vector3(x,0.06,-1.85),Vector3(0.97,0.12,0.32),Color("#777778"))
 		for j in range(3):
-			var brick = Color("#8a5947").lightened(rng.randf_range(-0.08,0.08))
+			var brick = Color("#60554b").lightened(rng.randf_range(-0.08,0.08))
 			mesh_box(self,Vector3(x+float(j%2)*0.18,0.45+float(j)*0.35,-2.46),Vector3(0.92,0.29,0.12),brick)
 		if i%3==0:
 			var puddle = mesh_box(self,Vector3(x,0.012,rng.randf_range(-1.3,1.3)),Vector3(rng.randf_range(0.5,1.5),0.015,0.65),Color("#364954"))
@@ -208,7 +220,7 @@ func build_details():
 	rain.process_material = pm
 	var drop = BoxMesh.new()
 	drop.size = Vector3(0.004,0.16,0.004)
-	drop.material = material(Color("#9a9c9b"))
+	drop.material = material(Color("#666e69"))
 	rain.draw_pass_1 = drop
 func _physics_process(dt):
 	var direction: float = float(Input.is_physical_key_pressed(KEY_D) or touch.right)-float(Input.is_physical_key_pressed(KEY_A) or touch.left)
@@ -247,8 +259,8 @@ func _physics_process(dt):
 		opened = true
 		gate.queue_free()
 		hint.text = "Проход открыт. Продолжай путь."
-	camera.position = camera.position.lerp(Vector3(hero.position.x+1.2,2.0,5.4),dt*4)
-	camera.look_at(Vector3(camera.position.x,0.95,0))
+	camera.position = camera.position.lerp(Vector3(hero.position.x+1.4,2.2,7.8),dt*4)
+	camera.look_at(Vector3(camera.position.x,1.15,0))
 	if hero.position.y < -5:
 		hero.position = Vector3(0,1,0)
 
@@ -257,7 +269,7 @@ func art_pass():
 	var rng = RandomNumberGenerator.new()
 	rng.seed = 83
 	for x in [1,11,21,31,41]:
-		var facade = mesh_box(self,Vector3(x,4.7,-3.15),Vector3(9.8,3.8,0.65),Color("#69554a"))
+		var facade = mesh_box(self,Vector3(x,4.7,-3.15),Vector3(9.8,3.8,0.65),Color("#494640"))
 		for j in range(3):
 			var wx = x-3+j*3
 			mesh_box(self,Vector3(wx,4.7,-2.77),Vector3(1.05,1.65,0.13),Color("#181e29"))
@@ -285,7 +297,7 @@ func art_pass():
 		light.position = Vector3(x,4,-0.98)
 		light.rotation_degrees.x = -90
 		light.light_color = Color("#ffcc91")
-		light.light_energy = 3.2
+		light.light_energy = 2.4
 		light.spot_range = 7
 		light.spot_angle = 48
 	for node in find_children("*","MeshInstance3D",true,false):
@@ -309,7 +321,7 @@ func landscape_pass():
 			stone.rotation.y = rng.randf()*6
 		if i%3==0:
 			for j in range(7):
-				var blade = mesh_box(self,Vector3(x+j*0.06,0.12,-1.72),Vector3(0.025,rng.randf_range(0.12,0.35),0.025),Color("#535b35"))
+				var blade = mesh_box(self,Vector3(x+j*0.06,0.12,-1.72),Vector3(0.025,rng.randf_range(0.12,0.35),0.025),Color("#383e31"))
 				blade.rotation.z = rng.randf_range(-0.4,0.4)
 	for i in range(12):
 		var h = rng.randf_range(5,12)
@@ -319,7 +331,7 @@ func landscape_pass():
 	for x in [9,20,37]:
 		var trunk = mesh_box(self,Vector3(x,1.4,-2.05),Vector3(0.18,2.8,0.18),Color("#514335"))
 		for j in range(5):
-			ball(self,Vector3(x+rng.randf_range(-0.6,0.6),2.6+rng.randf_range(0,0.6),-2.0),Vector3(0.8,0.65,0.65),Color("#4c5036"))
+			ball(self,Vector3(x+rng.randf_range(-0.6,0.6),2.6+rng.randf_range(0,0.6),-2.0),Vector3(0.8,0.65,0.65),Color("#353b30"))
 	var patch = ball(visual,Vector3(-0.17,0.49,0.235),Vector3(0.24,0.28,0.09),Color("#434b50"))
 	ball(visual,Vector3(-0.14,0.53,0.29),Vector3(0.105,0.11,0.035),Color("#171719"))
 	ball(visual,Vector3(0.14,0.53,0.29),Vector3(0.085,0.09,0.055),Color("#211d19"))
