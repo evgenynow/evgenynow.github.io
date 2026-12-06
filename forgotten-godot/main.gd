@@ -121,6 +121,7 @@ func _ready():
 	for j in range(5):
 		mesh_box(visual,Vector3(-0.12+j*0.055,0.1,0.23),Vector3(0.025,0.07,0.025),Color("#b2a08a"))
 	build_details()
+	art_pass()
 	camera = Camera3D.new()
 	add_child(camera)
 	camera.position = Vector3(2,2.4,6)
@@ -244,3 +245,48 @@ func _physics_process(dt):
 	camera.look_at(Vector3(camera.position.x,0.85,0))
 	if hero.position.y < -5:
 		hero.position = Vector3(0,1,0)
+
+func art_pass():
+	var shader = preload("res://painted.gdshader")
+	var rng = RandomNumberGenerator.new()
+	rng.seed = 83
+	for x in [1,11,21,31,41]:
+		var facade = mesh_box(self,Vector3(x,4.7,-3.15),Vector3(9.8,3.8,0.65),Color("#343b49"))
+		for j in range(3):
+			var wx = x-3+j*3
+			mesh_box(self,Vector3(wx,4.7,-2.77),Vector3(1.05,1.65,0.13),Color("#181e29"))
+			for k in [-1,1]:
+				mesh_box(self,Vector3(wx+k*0.53,4.7,-2.66),Vector3(0.09,1.8,0.12),Color("#65636a"))
+			mesh_box(self,Vector3(wx,4.7,-2.65),Vector3(1.12,0.07,0.12),Color("#65636a"))
+			if j==1:
+				var glow = mesh_box(self,Vector3(wx,4.3,-2.69),Vector3(0.87,0.64,0.04),Color("#a87a4c"))
+				glow.material_override.emission_enabled = true
+				glow.material_override.emission = Color("#80502c")
+		mesh_box(self,Vector3(x,3.1,-2.6),Vector3(9.8,0.15,0.4),Color("#55515a"))
+	for i in range(32):
+		var x = rng.randf_range(-2,43)
+		var z = rng.randf_range(-1.6,-0.9)
+		var scrap = mesh_box(self,Vector3(x,0.035,z),Vector3(rng.randf_range(0.08,0.3),0.035,0.12),Color("#77716a"))
+		scrap.rotation.y = rng.randf_range(-3,3)
+	for x in [7,24,38]:
+		var pole = mesh_box(self,Vector3(x,2.1,-1.7),Vector3(0.09,4.2,0.09),Color("#343943"))
+		mesh_box(self,Vector3(x,4.15,-1.35),Vector3(0.12,0.12,0.8),Color("#343943"))
+		var bulb = mesh_box(self,Vector3(x,4.05,-0.98),Vector3(0.28,0.13,0.36),Color("#ffce88"))
+		bulb.material_override.emission_enabled = true
+		bulb.material_override.emission = Color("#ffb85c")
+		var light = SpotLight3D.new()
+		add_child(light)
+		light.position = Vector3(x,4,-0.98)
+		light.rotation_degrees.x = -90
+		light.light_color = Color("#ffcc91")
+		light.light_energy = 3.2
+		light.spot_range = 7
+		light.spot_angle = 48
+	for node in find_children("*","MeshInstance3D",true,false):
+		var old = node.material_override
+		if old is StandardMaterial3D and not old.emission_enabled:
+			var mat = ShaderMaterial.new()
+			mat.shader = shader
+			mat.set_shader_parameter("tint",old.albedo_color)
+			mat.set_shader_parameter("wetness",0.85 if old.roughness<0.3 else 0.18)
+			node.material_override = mat
