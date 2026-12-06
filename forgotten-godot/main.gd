@@ -1,4 +1,15 @@
 extends Node3D
+var intro_time := 0.0
+var intro_active := true
+var intro_set: Node3D
+var intro_bus: Node3D
+var intro_girl: Node3D
+var intro_toy: Node3D
+var intro_children: Node3D
+var intro_car: Node3D
+var intro_ui: CanvasLayer
+var intro_fade: ColorRect
+var game_ui: CanvasLayer
 var hero: CharacterBody3D
 var camera: Camera3D
 var legs: Array[Node3D] = []
@@ -19,7 +30,7 @@ func material(c: Color) -> StandardMaterial3D:
 	var m = StandardMaterial3D.new()
 	m.albedo_color = c
 	m.roughness = 0.92
-	m.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+	m.diffuse_mode = BaseMaterial3D.DIFFUSE_BURLEY
 	return m
 func mesh_box(parent: Node3D, p: Vector3, size: Vector3, c: Color):
 	var n = MeshInstance3D.new()
@@ -145,6 +156,8 @@ func _ready():
 	grading.shader = preload("res://grade.gdshader")
 	overlay.material = grading
 	var ui = CanvasLayer.new()
+	game_ui = ui
+	ui.layer = 2
 	add_child(ui)
 	hint = Label.new()
 	ui.add_child(hint)
@@ -164,6 +177,7 @@ func _ready():
 		button.focus_mode = Control.FOCUS_NONE
 		button.button_down.connect(func(): touch[key]=true)
 		button.button_up.connect(func(): touch[key]=false)
+	start_intro()
 func build_details():
 	var rng = RandomNumberGenerator.new()
 	rng.seed = 187
@@ -224,6 +238,9 @@ func build_details():
 	drop.material = material(Color("#666e69"))
 	rain.draw_pass_1 = drop
 func _physics_process(dt):
+	if intro_active:
+		advance_intro(dt)
+		return
 	var direction: float = float(Input.is_physical_key_pressed(KEY_D) or touch.right)-float(Input.is_physical_key_pressed(KEY_A) or touch.left)
 	hero.velocity.x = move_toward(hero.velocity.x,direction*2.8,dt*12)
 	hero.velocity.y -= 9.8*dt
@@ -435,3 +452,115 @@ func industrial_pass():
 	ramp.rotation_degrees.z = 8
 	solid(Vector3(12.8,0.31,0),Vector3(1.4,0.62,1.8),Color("#57554c"))
 	solid(Vector3(14,0.16,0),Vector3(1,0.32,1.8),Color("#57554c"))
+
+func start_intro():
+	game_ui.hide()
+	intro_set = Node3D.new()
+	add_child(intro_set)
+	intro_set.position = Vector3(-100,0,0)
+	mesh_box(intro_set,Vector3(0,-0.2,0),Vector3(45,0.4,12),Color("#343632"))
+	for i in range(12):
+		mesh_box(intro_set,Vector3(i*3-18,3,-5),Vector3(2.9,6,2),Color("#454741"))
+		mesh_box(intro_set,Vector3(i*3-18,2,-3.95),Vector3(0.7,1.4,0.05),Color("#797361"))
+	intro_bus = Node3D.new()
+	intro_set.add_child(intro_bus)
+	mesh_box(intro_bus,Vector3(0,0.65,0),Vector3(7,0.55,2.4),Color("#65665b"))
+	mesh_box(intro_bus,Vector3(0,2.45,0),Vector3(7,0.18,2.4),Color("#62635b"))
+	mesh_box(intro_bus,Vector3(0,1.5,-1.15),Vector3(7,1.8,0.12),Color("#414743"))
+	for x in [-3.4,-1.7,0,1.7,3.4]:
+		mesh_box(intro_bus,Vector3(x,1.65,1.12),Vector3(0.12,1.55,0.12),Color("#74776e"))
+	for x in [-2.4,0,2.4]:
+		mesh_box(intro_bus,Vector3(x,1.1,-0.4),Vector3(0.8,0.22,0.9),Color("#55564b"))
+		mesh_box(intro_bus,Vector3(x-0.35,1.5,-0.4),Vector3(0.16,0.8,0.9),Color("#55564b"))
+	for x in [-2.3,2.3]:
+		for z in [-1.1,1.1]:
+			var wheel = cylinder_part(intro_bus,Vector3(x,0.42,z),0.42,0.24,Color("#242624"))
+			wheel.rotation_degrees.x = 90
+	intro_girl = intro_person(intro_bus,Color("#77715e"))
+	intro_girl.position = Vector3(-0.2,1.15,-0.3)
+	intro_children = Node3D.new()
+	intro_bus.add_child(intro_children)
+	for i in range(2):
+		var child = intro_person(intro_children,Color("#424b48"))
+		child.position = Vector3(1.7+i*0.8,0.95,-0.3)
+	intro_toy = visual.duplicate() as Node3D
+	intro_bus.add_child(intro_toy)
+	intro_toy.scale = Vector3.ONE*0.35
+	intro_toy.position = Vector3(0.15,1.65,0.15)
+	intro_car = Node3D.new()
+	intro_set.add_child(intro_car)
+	mesh_box(intro_car,Vector3(0,0.55,0),Vector3(3.6,0.7,1.6),Color("#444541"))
+	mesh_box(intro_car,Vector3(-0.3,1.05,0),Vector3(1.8,0.5,1.45),Color("#282f30"))
+	intro_car.hide()
+	intro_ui = CanvasLayer.new()
+	intro_ui.layer = 3
+	add_child(intro_ui)
+	intro_fade = ColorRect.new()
+	intro_ui.add_child(intro_fade)
+	intro_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	intro_fade.color = Color.BLACK
+	intro_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var skip = Button.new()
+	intro_ui.add_child(skip)
+	skip.text = "Пропустить"
+	skip.position = Vector2(18,18)
+	skip.custom_minimum_size = Vector2(130,48)
+	skip.pressed.connect(end_intro)
+func intro_person(parent: Node3D,c: Color):
+	var n = Node3D.new()
+	parent.add_child(n)
+	ball(n,Vector3(0,0.8,0),Vector3(0.37,0.44,0.34),Color("#827b69"))
+	ball(n,Vector3(0,0.39,0),Vector3(0.48,0.65,0.35),c)
+	for side in [-1,1]:
+		ball(n,Vector3(side*0.14,-0.03,0),Vector3(0.18,0.53,0.19),Color("#333732"))
+		ball(n,Vector3(side*0.27,0.4,0.08),Vector3(0.15,0.45,0.17),c)
+	return n
+func advance_intro(dt: float):
+	intro_time += dt
+	var t = intro_time
+	var base = intro_set.position
+	var eye = Vector3(0,2.5,8)
+	var target = Vector3(0,1.3,0)
+	intro_bus.position.x = -6.0+minf(t,10.0)*0.6
+	if t>=10 and t<20:
+		eye = Vector3(0.8,2.0,3.4)
+		target = Vector3(0,1.75,0)
+	elif t>=20 and t<30:
+		intro_girl.position.x = -0.2-(t-20)*0.45
+		eye = Vector3(-1.5,2.3,5.5)
+	elif t>=30 and t<40:
+		intro_girl.hide()
+		intro_toy.position = Vector3(1.5,1.65,0.15)
+		intro_children.position.x = -0.4
+		eye = Vector3(2.5,2.0,3.5)
+		target = Vector3(1.5,1.65,0)
+		if t>37:
+			intro_toy.position = Vector3(1.5,1.65-(t-37)*0.5,(t-37)*0.85)
+			intro_toy.rotation.z = (t-37)*1.6
+	elif t>=40 and t<47:
+		intro_bus.hide()
+		if intro_toy.get_parent()!=intro_set:
+			intro_toy.reparent(intro_set,false)
+		intro_toy.position = Vector3(1.5,0.15,2.6)
+		intro_car.show()
+		intro_car.position = Vector3(-9+(t-40)*3,0,2.6)
+		eye = Vector3(3,1.2,6)
+		target = Vector3(1.5,0.2,2.6)
+	elif t>=47:
+		intro_set.hide()
+		base = Vector3.ZERO
+		visual.rotation.z = lerpf(1.45,0.0,clampf((t-53)/10,0,1))
+		eye = Vector3(0.8,0.8,2.8).lerp(Vector3(1.7,2.6,9),clampf((t-57)/8,0,1))
+		target = Vector3(0,0.6,0)
+	camera.position = base+eye
+	camera.look_at(base+target)
+	rain.position = base+Vector3(0,5,0)
+	intro_fade.color.a = maxf(clampf(1-t/2,0,1),clampf(1-absf(t-46)/1.2,0,1))
+	if t>=65:
+		end_intro()
+func end_intro():
+	intro_active = false
+	visual.rotation.z = 0
+	intro_set.queue_free()
+	intro_ui.queue_free()
+	game_ui.show()
