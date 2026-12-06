@@ -28,10 +28,15 @@ jobs:
       - name: Export
         run: |
           mkdir -p godot-web
-          godot --headless --path forgotten-godot --editor --import
+          godot --headless --path forgotten-godot --editor --import 2>&1 | tee /tmp/import.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Shader compilation failed' /tmp/import.log; then exit 1; fi
           godot --headless --path forgotten-godot --export-release Web ../godot-web/index.html
           test -s godot-web/index.wasm
           test -s godot-web/index.pck
+          BUILD=$(git rev-parse --short HEAD)
+          mkdir -p godot-web/build-$BUILD
+          cp godot-web/index.* godot-web/build-$BUILD/
+          printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=build-%s/index.html"><a href="build-%s/index.html">Open Forgotten %s</a>' "$BUILD" "$BUILD" "$BUILD" > godot-web/index.html
       - name: Publish
         run: |
           git config user.name "forgotten-build"
