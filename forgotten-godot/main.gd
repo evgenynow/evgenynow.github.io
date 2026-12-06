@@ -1,5 +1,6 @@
 extends Node3D
 var intro_time := 0.0
+var intro_legs: Array[Node3D] = []
 var intro_active := true
 var intro_set: Node3D
 var intro_bus: Node3D
@@ -269,7 +270,8 @@ func _physics_process(dt):
 	if abs(hero.velocity.x)>0.1 and hero.is_on_floor():
 		phase += abs(hero.velocity.x)*dt*6
 	for i in range(legs.size()):
-		legs[i].rotation.z = sin(phase+i*PI)*0.5 if abs(direction)>0 else 0.0
+		legs[i].rotation.z = lerpf(legs[i].rotation.z,sin(phase+i*PI)*0.55 if abs(direction)>0 and hero.is_on_floor() else 0.0,minf(dt*14,1.0))
+	visual.position.y = lerpf(visual.position.y,absf(sin(phase))*0.045 if abs(direction)>0 and hero.is_on_floor() else 0.0,minf(dt*12,1.0))
 	for crate in crates:
 		if (Input.is_physical_key_pressed(KEY_E) or touch.act) and hero.position.distance_to(crate.position)<1.4:
 			crate.apply_central_force(Vector3(direction*18,0,0))
@@ -496,7 +498,7 @@ func start_intro():
 	intro_toy = visual.duplicate() as Node3D
 	intro_bus.add_child(intro_toy)
 	intro_toy.scale = Vector3.ONE*0.35
-	intro_toy.position = Vector3(0.15,1.65,0.15)
+	intro_toy.position = Vector3(0.0,1.67,0.22)
 	intro_car = Node3D.new()
 	intro_set.add_child(intro_car)
 	mesh_box(intro_car,Vector3(0,0.55,0),Vector3(3.6,0.7,1.6),Color("#444541"))
@@ -520,20 +522,26 @@ func intro_person(parent: Node3D,c: Color,girl := false):
 	var n = Node3D.new()
 	parent.add_child(n)
 	var skin = Color("#c9a48a")
-	ball(n,Vector3(0,0.82,0),Vector3(0.37,0.44,0.34),skin)
+	ball(n,Vector3(0,0.82,0),Vector3(0.43,0.48,0.39),skin)
 	ball(n,Vector3(0,0.94,-0.035),Vector3(0.39,0.25,0.37),Color("#49392e"))
 	for side in [-1,1]:
-		ball(n,Vector3(side*0.082,0.85,0.151),Vector3(0.073,0.035,0.028),Color("#e2d9c9"))
-		ball(n,Vector3(side*0.082,0.85,0.168),Vector3(0.026,0.028,0.014),Color("#37352f"))
+		ball(n,Vector3(side*0.095,0.85,0.184),Vector3(0.085,0.055,0.035),Color("#e2d9c9"))
+		ball(n,Vector3(side*0.095,0.85,0.204),Vector3(0.038,0.043,0.018),Color("#37352f"))
 		ball(n,Vector3(side*0.18,0.81,0),Vector3(0.065,0.1,0.07),skin)
 		if girl:
 			ball(n,Vector3(side*0.16,0.68,-0.08),Vector3(0.12,0.4,0.19),Color("#49392e"))
-	ball(n,Vector3(0,0.8,0.17),Vector3(0.055,0.075,0.065),skin)
-	ball(n,Vector3(0,0.735,0.15),Vector3(0.085,0.023,0.025),Color("#94695e"))
+	ball(n,Vector3(0,0.8,0.20),Vector3(0.055,0.075,0.065),skin)
+	ball(n,Vector3(0,0.735,0.18),Vector3(0.085,0.023,0.025),Color("#94695e"))
 	ball(n,Vector3(0,0.59,0),Vector3(0.15,0.19,0.15),skin)
 	ball(n,Vector3(0,0.39,0),Vector3(0.48,0.65,0.35),c)
 	for side in [-1,1]:
-		ball(n,Vector3(side*0.14,-0.03,0),Vector3(0.18,0.53,0.19),Color("#333732"))
+		var limb = Node3D.new()
+		n.add_child(limb)
+		limb.position = Vector3(side*0.14,0.16,0)
+		ball(limb,Vector3(0,-0.19,0),Vector3(0.18,0.53,0.19),Color("#43546b"))
+		ball(limb,Vector3(0,-0.42,0.06),Vector3(0.22,0.14,0.31),Color("#725044"))
+		if girl:
+			intro_legs.append(limb)
 		ball(n,Vector3(side*0.27,0.4,0.08),Vector3(0.15,0.45,0.17),c)
 		ball(n,Vector3(side*0.27,0.17,0.12),Vector3(0.12,0.15,0.12),skin)
 	return n
@@ -549,6 +557,10 @@ func advance_intro(dt: float):
 		target = Vector3(0,1.83,0)
 	elif t>=20 and t<30:
 		intro_girl.position.x = -0.2-(t-20)*0.45
+		intro_girl.rotation.y = -0.8
+		for i in range(intro_legs.size()):
+			intro_legs[i].rotation.x = sin((t-20)*9+i*PI)*0.55
+		intro_girl.position.y = 1.15+absf(sin((t-20)*9))*0.035
 		eye = Vector3(-1.5,2.3,5.5)
 	elif t>=30 and t<40:
 		intro_girl.hide()
