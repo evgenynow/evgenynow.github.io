@@ -447,14 +447,14 @@ func start_intro():
 		mesh_box(intro_set,Vector3(i*3-18,2,-3.95),Vector3(0.7,1.4,0.05),Color("#797361"))
 	intro_bus = Node3D.new()
 	intro_set.add_child(intro_bus)
-	mesh_box(intro_bus,Vector3(0,0.65,0),Vector3(7,0.55,2.4),Color("#65665b"))
-	mesh_box(intro_bus,Vector3(0,2.45,0),Vector3(7,0.18,2.4),Color("#62635b"))
-	mesh_box(intro_bus,Vector3(0,1.5,-1.15),Vector3(7,1.8,0.12),Color("#414743"))
+	mesh_box(intro_bus,Vector3(0,0.65,0),Vector3(7,0.55,2.4),Color("#b77947"))
+	mesh_box(intro_bus,Vector3(0,2.45,0),Vector3(7,0.18,2.4),Color("#e4c69c"))
+	mesh_box(intro_bus,Vector3(0,1.5,-1.15),Vector3(7,1.8,0.12),Color("#a3b6b1"))
 	for x in [-3.4,-1.7,0,1.7,3.4]:
 		mesh_box(intro_bus,Vector3(x,1.65,1.12),Vector3(0.12,1.55,0.12),Color("#74776e"))
 	for x in [-2.4,0,2.4]:
-		mesh_box(intro_bus,Vector3(x,1.1,-0.4),Vector3(0.8,0.22,0.9),Color("#55564b"))
-		mesh_box(intro_bus,Vector3(x-0.35,1.5,-0.4),Vector3(0.16,0.8,0.9),Color("#55564b"))
+		mesh_box(intro_bus,Vector3(x,1.1,-0.4),Vector3(0.8,0.22,0.9),Color("#477c82"))
+		mesh_box(intro_bus,Vector3(x-0.35,1.5,-0.4),Vector3(0.16,0.8,0.9),Color("#477c82"))
 	for x in [-2.3,2.3]:
 		for z in [-1.1,1.1]:
 			var wheel = cylinder_part(intro_bus,Vector3(x,0.42,z),0.42,0.24,Color("#242624"))
@@ -469,6 +469,11 @@ func start_intro():
 		var fixture = mesh_box(intro_bus,Vector3(x,2.33,0.2),Vector3(0.9,0.045,0.25),Color("#fff0d4"))
 		fixture.material_override.emission_enabled = true
 		fixture.material_override.emission = Color("#ffe4bb")
+	for x in [-2.4,0.0,2.4]:
+		plush(intro_bus,Vector3(x,1.23,-0.4),Vector3(0.77,0.19,0.87),Color("#639b9e"))
+		plush(intro_bus,Vector3(x-0.26,1.56,-0.4),Vector3(0.24,0.74,0.87),Color("#639b9e"))
+	for x in [-3.1,-1.5,1.5,3.1]:
+		var pole = cylinder_part(intro_bus,Vector3(x,1.63,0.73),0.025,1.45,Color("#d5aa62"))
 	intro_girl = intro_person(intro_bus,Color("#d4a044"),true)
 	intro_girl.position = Vector3(-0.2,1.15,-0.3)
 	intro_children = Node3D.new()
@@ -503,28 +508,39 @@ func intro_person(parent: Node3D,c: Color,girl := false):
 	var n = Node3D.new()
 	parent.add_child(n)
 	var skin = Color("#c9a48a")
-	ball(n,Vector3(0,0.82,0),Vector3(0.43,0.48,0.39),skin)
-	ball(n,Vector3(0,0.94,-0.035),Vector3(0.39,0.25,0.37),Color("#49392e"))
+	plush(n,Vector3(0,0.82,0),Vector3(0.49,0.51,0.43),skin)
+	plush(n,Vector3(0,0.94,-0.035),Vector3(0.39,0.25,0.37),Color("#49392e"))
 	for side in [-1,1]:
-		ball(n,Vector3(side*0.095,0.85,0.184),Vector3(0.085,0.055,0.035),Color("#e2d9c9"))
-		ball(n,Vector3(side*0.095,0.85,0.204),Vector3(0.038,0.043,0.018),Color("#37352f"))
-		ball(n,Vector3(side*0.18,0.81,0),Vector3(0.065,0.1,0.07),skin)
+		plush(n,Vector3(side*0.105,0.85,0.202),Vector3(0.112,0.09,0.045),Color("#e2d9c9"))
+		plush(n,Vector3(side*0.105,0.85,0.229),Vector3(0.058,0.069,0.024),Color("#37352f"))
+		plush(n,Vector3(side*0.18,0.81,0),Vector3(0.065,0.1,0.07),skin)
 		if girl:
-			ball(n,Vector3(side*0.16,0.68,-0.08),Vector3(0.12,0.4,0.19),Color("#49392e"))
-	ball(n,Vector3(0,0.8,0.20),Vector3(0.055,0.075,0.065),skin)
-	ball(n,Vector3(0,0.735,0.18),Vector3(0.085,0.023,0.025),Color("#94695e"))
-	ball(n,Vector3(0,0.59,0),Vector3(0.15,0.19,0.15),skin)
-	ball(n,Vector3(0,0.39,0),Vector3(0.48,0.65,0.35),c)
+			plush(n,Vector3(side*0.16,0.68,-0.08),Vector3(0.12,0.4,0.19),Color("#49392e"))
+	plush(n,Vector3(0,0.8,0.20),Vector3(0.055,0.075,0.065),skin)
+	plush(n,Vector3(0,0.735,0.18),Vector3(0.085,0.023,0.025),Color("#94695e"))
+	plush(n,Vector3(0,0.59,0),Vector3(0.15,0.19,0.15),skin)
+	plush(n,Vector3(0,0.39,0),Vector3(0.48,0.65,0.35),c)
 	for side in [-1,1]:
 		var limb = Node3D.new()
 		n.add_child(limb)
 		limb.position = Vector3(side*0.14,0.16,0)
-		ball(limb,Vector3(0,-0.19,0),Vector3(0.18,0.53,0.19),Color("#43546b"))
-		ball(limb,Vector3(0,-0.42,0.06),Vector3(0.22,0.14,0.31),Color("#725044"))
+		plush(limb,Vector3(0,-0.19,0),Vector3(0.18,0.53,0.19),Color("#43546b"))
+		plush(limb,Vector3(0,-0.42,0.06),Vector3(0.22,0.14,0.31),Color("#725044"))
 		if girl:
 			intro_legs.append(limb)
-		ball(n,Vector3(side*0.27,0.4,0.08),Vector3(0.15,0.45,0.17),c)
-		ball(n,Vector3(side*0.27,0.17,0.12),Vector3(0.12,0.15,0.12),skin)
+		plush(n,Vector3(side*0.27,0.4,0.08),Vector3(0.15,0.45,0.17),c)
+		plush(n,Vector3(side*0.27,0.17,0.12),Vector3(0.12,0.15,0.12),skin)
+	for side in [-1,1]:
+		plush(n,Vector3(side*0.108,0.87,0.245),Vector3(0.019,0.021,0.009),Color("#fff5e5"))
+		var brow = plush(n,Vector3(side*0.105,0.925,0.195),Vector3(0.095,0.025,0.025),Color("#49392e"))
+		brow.rotation.z = side*0.12
+		plush(n,Vector3(side*0.15,0.785,0.185),Vector3(0.07,0.035,0.025),skin.lerp(Color("#dc8578"),0.45))
+	if girl:
+		for i in range(7):
+			var lock = plush(n,Vector3(-0.19+i*0.055,1.0-i*0.009,0.11),Vector3(0.13,0.22,0.18),Color("#59402f"))
+			lock.rotation.z = -0.5
+		for i in range(3):
+			plush(n,Vector3(0,0.24+i*0.13,0.18),Vector3(0.045,0.045,0.025),Color("#76532e"))
 	return n
 func advance_intro(dt: float):
 	intro_time += dt
@@ -596,6 +612,7 @@ func plush(parent: Node3D,p: Vector3,size: Vector3,c: Color,shape: float = 1.0):
 				st.set_uv(Vector2(u,v))
 				st.add_vertex(q)
 	st.generate_normals()
+	st.index()
 	n.mesh = st.commit()
 	n.material_override = material(c)
 	parent.add_child(n)
