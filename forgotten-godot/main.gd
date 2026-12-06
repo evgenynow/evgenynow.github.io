@@ -61,8 +61,8 @@ func _ready():
 	env.environment.background_mode = Environment.BG_COLOR
 	env.environment.background_color = Color("#28313e")
 	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.environment.ambient_light_color = Color("#8d9cb2")
-	env.environment.ambient_light_energy = 0.65
+	env.environment.ambient_light_color = Color("#b9a99a")
+	env.environment.ambient_light_energy = 0.48
 	env.environment.fog_enabled = true
 	env.environment.fog_light_color = Color("#526071")
 	env.environment.fog_density = 0.035
@@ -70,12 +70,12 @@ func _ready():
 	var sun = DirectionalLight3D.new()
 	add_child(sun)
 	sun.rotation_degrees = Vector3(-48,-35,0)
-	sun.light_color = Color("#b5c8e3")
+	sun.light_color = Color("#ddd0b7")
 	sun.shadow_enabled = true
-	solid(Vector3(20,-0.25,0),Vector3(48,0.5,5),Color("#353e47"))
+	solid(Vector3(20,-0.25,0),Vector3(48,0.5,5),Color("#45413b"))
 	for i in range(24):
 		var x = float(i)*2-3
-		solid(Vector3(x,3,-3),Vector3(1.97,6,0.5),Color("#45454b").lightened(float(i%4)*0.035))
+		solid(Vector3(x,3,-3),Vector3(1.97,6,0.5),Color("#765044").lightened(float(i%4)*0.035))
 		for j in range(8):
 			mesh_box(self,Vector3(x,float(j)*0.65+0.3,-2.73),Vector3(1.94,0.025,0.03),Color("#292e36"))
 		if i%4==0:
@@ -88,7 +88,7 @@ func _ready():
 			lamp.light_energy = 2
 	for x in [5,13,22,30]:
 		solid(Vector3(x,0.4,0),Vector3(0.8,0.8,1.0),Color("#74614c"),true)
-	gate = solid(Vector3(35,1.5,0),Vector3(0.3,3,5),Color("#59616b"))
+	gate = solid(Vector3(35,1.5,0),Vector3(0.3,3,5),Color("#494139"))
 	hero = CharacterBody3D.new()
 	add_child(hero)
 	hero.position = Vector3(0,0.6,0)
@@ -101,7 +101,7 @@ func _ready():
 	hero.add_child(col)
 	visual = Node3D.new()
 	hero.add_child(visual)
-	var fur = Color("#778b9c")
+	var fur = Color("#626d70")
 	ball(visual,Vector3(0,0,0),Vector3(0.58,0.68,0.45),fur)
 	ball(visual,Vector3(0,0.48,0),Vector3(0.65,0.6,0.55),fur)
 	for side in [-1,1]:
@@ -112,7 +112,7 @@ func _ready():
 		ball(leg,Vector3(0,-0.13,0),Vector3(0.24,0.36,0.26),fur)
 		legs.append(leg)
 	ball(visual,Vector3(0.14,0.53,0.25),Vector3(0.09,0.1,0.06),Color("#17171c"))
-	ball(visual,Vector3(0,0.38,0.26),Vector3(0.3,0.2,0.16),Color("#a3a6a1"))
+	ball(visual,Vector3(0,0.38,0.26),Vector3(0.3,0.2,0.16),Color("#aaa08b"))
 	ball(visual,Vector3(-0.35,0,0),Vector3(0.22,0.48,0.24),fur)
 	mesh_box(visual,Vector3(0,0,-0.29),Vector3(0.38,0.42,0.2),Color("#66503c"))
 	arm = ball(visual,Vector3(0.35,0,0),Vector3(0.22,0.48,0.24),fur)
@@ -122,6 +122,7 @@ func _ready():
 	for j in range(5):
 		mesh_box(visual,Vector3(-0.12+j*0.055,0.1,0.23),Vector3(0.025,0.07,0.025),Color("#b2a08a"))
 	build_details()
+	landscape_pass()
 	art_pass()
 	camera = Camera3D.new()
 	add_child(camera)
@@ -140,11 +141,11 @@ func _ready():
 		ui.add_child(button)
 		button.text = ["<",">","Действие","Прыжок"][i]
 		button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT if i<2 else Control.PRESET_BOTTOM_RIGHT)
-		button.offset_left = 20+i*112 if i<2 else -248+(i-2)*116
-		button.offset_right = button.offset_left+106
-		button.offset_top = -135
+		button.offset_left = 18+i*155 if i<2 else -330+(i-2)*155
+		button.offset_right = button.offset_left+145
+		button.offset_top = -190
 		button.offset_bottom = -25
-		button.add_theme_font_size_override("font_size", 22 if i>=2 else 36)
+		button.add_theme_font_size_override("font_size", 30 if i>=2 else 48)
 		button.focus_mode = Control.FOCUS_NONE
 		button.button_down.connect(func(): touch[key]=true)
 		button.button_up.connect(func(): touch[key]=false)
@@ -155,7 +156,7 @@ func build_details():
 		var x = float(i)-3
 		mesh_box(self,Vector3(x,0.06,-1.85),Vector3(0.97,0.12,0.32),Color("#777778"))
 		for j in range(3):
-			var brick = Color("#51505a").lightened(rng.randf_range(-0.08,0.08))
+			var brick = Color("#8a5947").lightened(rng.randf_range(-0.08,0.08))
 			mesh_box(self,Vector3(x+float(j%2)*0.18,0.45+float(j)*0.35,-2.46),Vector3(0.92,0.29,0.12),brick)
 		if i%3==0:
 			var puddle = mesh_box(self,Vector3(x,0.012,rng.randf_range(-1.3,1.3)),Vector3(rng.randf_range(0.5,1.5),0.015,0.65),Color("#364954"))
@@ -205,7 +206,7 @@ func build_details():
 	rain.process_material = pm
 	var drop = BoxMesh.new()
 	drop.size = Vector3(0.012,0.22,0.012)
-	drop.material = material(Color("#8197ac"))
+	drop.material = material(Color("#9a9c9b"))
 	rain.draw_pass_1 = drop
 func _physics_process(dt):
 	var direction: float = float(Input.is_physical_key_pressed(KEY_D) or touch.right)-float(Input.is_physical_key_pressed(KEY_A) or touch.left)
@@ -254,7 +255,7 @@ func art_pass():
 	var rng = RandomNumberGenerator.new()
 	rng.seed = 83
 	for x in [1,11,21,31,41]:
-		var facade = mesh_box(self,Vector3(x,4.7,-3.15),Vector3(9.8,3.8,0.65),Color("#343b49"))
+		var facade = mesh_box(self,Vector3(x,4.7,-3.15),Vector3(9.8,3.8,0.65),Color("#69554a"))
 		for j in range(3):
 			var wx = x-3+j*3
 			mesh_box(self,Vector3(wx,4.7,-2.77),Vector3(1.05,1.65,0.13),Color("#181e29"))
@@ -293,3 +294,41 @@ func art_pass():
 			mat.set_shader_parameter("tint",old.albedo_color)
 			mat.set_shader_parameter("wetness",0.85 if old.roughness<0.3 else 0.18)
 			node.material_override = mat
+
+func landscape_pass():
+	var rng = RandomNumberGenerator.new()
+	rng.seed = 932
+	for i in range(23):
+		var x = float(i)*2-3
+		mesh_box(self,Vector3(x,-0.12,2.7),Vector3(1.97,0.22,0.8),Color("#81776a"))
+		mesh_box(self,Vector3(x,-0.35,5),Vector3(2,0.3,4),Color("#383632"))
+		for j in range(3):
+			var stone = ball(self,Vector3(x+rng.randf_range(-0.7,0.7),0.025,rng.randf_range(-1.5,-1.0)),Vector3(0.13,0.07,0.12),Color("#807565"))
+			stone.rotation.y = rng.randf()*6
+		if i%3==0:
+			for j in range(7):
+				var blade = mesh_box(self,Vector3(x+j*0.06,0.12,-1.72),Vector3(0.025,rng.randf_range(0.12,0.35),0.025),Color("#535b35"))
+				blade.rotation.z = rng.randf_range(-0.4,0.4)
+	for i in range(12):
+		var h = rng.randf_range(5,12)
+		mesh_box(self,Vector3(i*5-8,h/2,-9),Vector3(4.6,h,3),Color("#403b38"))
+		for j in range(4):
+			mesh_box(self,Vector3(i*5-8,1.5+j*1.1,-7.45),Vector3(0.5,0.65,0.05),Color("#a17b4e"))
+	for x in [9,20,37]:
+		var trunk = mesh_box(self,Vector3(x,1.4,-2.05),Vector3(0.18,2.8,0.18),Color("#514335"))
+		for j in range(5):
+			ball(self,Vector3(x+rng.randf_range(-0.6,0.6),2.6+rng.randf_range(0,0.6),-2.0),Vector3(0.8,0.65,0.65),Color("#4c5036"))
+	var patch = ball(visual,Vector3(-0.17,0.49,0.235),Vector3(0.24,0.28,0.09),Color("#434b50"))
+	ball(visual,Vector3(-0.14,0.53,0.29),Vector3(0.105,0.11,0.035),Color("#171719"))
+	ball(visual,Vector3(0.14,0.53,0.29),Vector3(0.085,0.09,0.055),Color("#211d19"))
+	var glint = ball(visual,Vector3(0.155,0.55,0.32),Vector3(0.025,0.025,0.012),Color("#ddd4c2"))
+	glint.material_override.emission_enabled = true
+	glint.material_override.emission = Color("#a49b88")
+	ball(visual,Vector3(0,0.24,0),Vector3(0.52,0.13,0.44),Color("#50463b"))
+	ball(visual,Vector3(0.10,-0.07,0.22),Vector3(0.24,0.26,0.055),Color("#46565b"))
+	for side in [-1,1]:
+		mesh_box(visual,Vector3(side*0.18,0.04,0.23),Vector3(0.055,0.43,0.04),Color("#65503c"))
+		ball(visual,Vector3(side*0.25,0.72,0.085),Vector3(0.13,0.14,0.04),Color("#8c8375"))
+	for j in range(7):
+		var stitch = mesh_box(visual,Vector3(-0.24+j*0.027,0.64-j*0.025,0.245),Vector3(0.045,0.012,0.025),Color("#b7aa91"))
+		stitch.rotation.z = 0.6
