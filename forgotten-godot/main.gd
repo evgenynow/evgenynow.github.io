@@ -114,38 +114,19 @@ func _ready():
 	hero.add_child(col)
 	visual = Node3D.new()
 	hero.add_child(visual)
-	var fur = Color("#8296a6")
-	ball(visual,Vector3(0,0,0),Vector3(0.62,0.68,0.53),fur)
-	ball(visual,Vector3(0,0.48,0),Vector3(0.78,0.72,0.65),fur)
-	for side in [-1,1]:
-		ball(visual,Vector3(side*0.25,0.72,0),Vector3(0.23,0.24,0.19),fur)
-		var leg = Node3D.new()
-		visual.add_child(leg)
-		leg.position = Vector3(side*0.15,-0.23,0)
-		ball(leg,Vector3(0,-0.13,0),Vector3(0.24,0.36,0.26),fur)
-		legs.append(leg)
-	ball(visual,Vector3(0.14,0.53,0.25),Vector3(0.09,0.1,0.06),Color("#17171c"))
-	ball(visual,Vector3(0,0.38,0.26),Vector3(0.3,0.2,0.16),Color("#aaa08b"))
-	ball(visual,Vector3(-0.35,0,0),Vector3(0.22,0.48,0.24),fur)
-	mesh_box(visual,Vector3(0,0,-0.29),Vector3(0.38,0.42,0.2),Color("#66503c"))
-	arm = ball(visual,Vector3(0.35,0,0),Vector3(0.22,0.48,0.24),fur)
-	arm.hide()
-	ball(visual,Vector3(0,0.42,0.35),Vector3(0.10,0.07,0.08),Color("#25232a"))
-	ball(visual,Vector3(-0.14,0.53,0.26),Vector3(0.12,0.12,0.04),Color("#41434b"))
-	for j in range(5):
-		mesh_box(visual,Vector3(-0.12+j*0.055,0.1,0.23),Vector3(0.025,0.07,0.025),Color("#b2a08a"))
+	build_cartoon_bear()
 	build_details()
 	landscape_pass()
 	street_pass()
 	industrial_pass()
 	art_pass()
-	cloth_pass()
+	cartoon_environment()
 	camera = Camera3D.new()
 	add_child(camera)
 	camera.position = Vector3(2,2.4,6)
 	camera.look_at(Vector3(2,1,0))
 	camera.current = true
-	camera.fov = 43.0
+	camera.fov = 48.0
 	var grade = CanvasLayer.new()
 	grade.layer = 0
 	add_child(grade)
@@ -279,7 +260,7 @@ func _physics_process(dt):
 		opened = true
 		gate.queue_free()
 		hint.text = "Проход открыт. Продолжай путь."
-	camera.position = camera.position.lerp(Vector3(hero.position.x+1.7,2.6,9.0),dt*4)
+	camera.position = camera.position.lerp(Vector3(hero.position.x+1.25,2.1,6.4),dt*4)
 	camera.look_at(Vector3(camera.position.x,1.55,0))
 	if hero.position.y < -5:
 		hero.position = Vector3(0,1,0)
@@ -598,3 +579,74 @@ func end_intro():
 	intro_set.queue_free()
 	intro_ui.queue_free()
 	game_ui.show()
+
+func plush(parent: Node3D,p: Vector3,size: Vector3,c: Color,shape: float = 1.0):
+	var n = MeshInstance3D.new()
+	var st = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for j in range(24):
+		for i in range(40):
+			for corner in [Vector2(0,0),Vector2(0,1),Vector2(1,0),Vector2(1,0),Vector2(0,1),Vector2(1,1)]:
+				var u = (float(i)+corner.x)/40.0
+				var v = (float(j)+corner.y)/24.0
+				var th = u*TAU
+				var ph = v*PI
+				var fullness = 1.0+shape*0.09*sin(ph)*cos(th*2.0)+0.018*sin(th*7.0+ph*5.0)
+				var q = Vector3(sin(ph)*cos(th)*size.x,cos(ph)*size.y,sin(ph)*sin(th)*size.z)*0.5*fullness
+				st.set_uv(Vector2(u,v))
+				st.add_vertex(q)
+	st.generate_normals()
+	n.mesh = st.commit()
+	n.material_override = material(c)
+	parent.add_child(n)
+	n.position = p
+	return n
+func build_cartoon_bear():
+	var blue = Color("#718c9c")
+	var pale = Color("#a9b5b4")
+	var brown = Color("#876348")
+	plush(visual,Vector3(0,0.015,0),Vector3(0.65,0.67,0.55),blue)
+	plush(visual,Vector3(0,0.47,0),Vector3(0.83,0.73,0.68),blue)
+	plush(visual,Vector3(0,0.35,0.30),Vector3(0.40,0.26,0.21),pale)
+	plush(visual,Vector3(0,0.40,0.405),Vector3(0.13,0.085,0.075),Color("#302c30"))
+	for side in [-1,1]:
+		var ear = plush(visual,Vector3(side*0.32,0.74,0),Vector3(0.29,0.32,0.21),blue)
+		ear.rotation.z = side*-0.25
+		plush(visual,Vector3(side*0.32,0.74,0.092),Vector3(0.17,0.19,0.045),pale)
+		var leg = Node3D.new()
+		visual.add_child(leg)
+		leg.position = Vector3(side*0.16,-0.23,0)
+		plush(leg,Vector3(0,-0.10,0),Vector3(0.28,0.35,0.28),blue)
+		plush(leg,Vector3(0,-0.21,0.07),Vector3(0.29,0.18,0.37),blue)
+		plush(leg,Vector3(0,-0.27,0.07),Vector3(0.21,0.045,0.25),pale)
+		legs.append(leg)
+	var eye = plush(visual,Vector3(0.17,0.52,0.30),Vector3(0.15,0.17,0.09),Color("#211d20"))
+	eye.material_override.roughness = 0.18
+	plush(visual,Vector3(0.19,0.55,0.347),Vector3(0.042,0.046,0.016),Color("#fff5db"))
+	plush(visual,Vector3(-0.17,0.52,0.30),Vector3(0.16,0.17,0.055),Color("#485866"))
+	for i in range(5):
+		var stitch = mesh_box(visual,Vector3(-0.23+i*0.028,0.58-i*0.025,0.337),Vector3(0.05,0.013,0.014),pale)
+		stitch.rotation.z = 0.6
+	var left_arm = plush(visual,Vector3(-0.36,-0.01,0),Vector3(0.24,0.49,0.28),blue)
+	left_arm.rotation.z = -0.22
+	arm = plush(visual,Vector3(0.36,-0.01,0),Vector3(0.24,0.49,0.28),blue)
+	arm.rotation.z = 0.22
+	arm.hide()
+	plush(visual,Vector3(0,0,-0.30),Vector3(0.48,0.52,0.30),brown)
+	plush(visual,Vector3(0,0.13,-0.43),Vector3(0.46,0.22,0.10),Color("#a57d53"))
+	for side in [-1,1]:
+		plush(visual,Vector3(side*0.21,0.06,0.24),Vector3(0.07,0.46,0.05),brown)
+	for i in range(6):
+		var seam = mesh_box(visual,Vector3(-0.08+i*0.032,0.05,0.276),Vector3(0.013,0.055,0.012),pale)
+		seam.rotation.z = -0.3
+func cartoon_environment():
+	for x in [3,9,16,24,32,40]:
+		var pot = cylinder_part(self,Vector3(x,0.18,-1.7),0.23,0.36,Color("#a66d54"))
+		for i in range(5):
+			plush(self,Vector3(x+sin(i*2.4)*0.17,0.42+i*0.035,-1.7+cos(i*2.4)*0.12),Vector3(0.24,0.38,0.15),Color("#637b59"))
+	for x in [7,19,29,39]:
+		var awning = mesh_box(self,Vector3(x,2.9,-2.05),Vector3(2.2,0.12,1.1),Color("#a66c56"))
+		awning.rotation_degrees.x = 12
+		for i in range(5):
+			var stripe = mesh_box(self,Vector3(x-0.88+i*0.44,2.96,-2.05),Vector3(0.22,0.025,1.1),Color("#d0b38c"))
+			stripe.rotation_degrees.x = 12
