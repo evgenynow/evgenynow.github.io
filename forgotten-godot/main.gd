@@ -476,7 +476,17 @@ func start_intro():
 		for z in [-1.1,1.1]:
 			var wheel = cylinder_part(intro_bus,Vector3(x,0.42,z),0.42,0.24,Color("#242624"))
 			wheel.rotation_degrees.x = 90
-	intro_girl = intro_person(intro_bus,Color("#77715e"))
+	for x in [-2.4,0.0,2.4]:
+		var cabin = OmniLight3D.new()
+		intro_bus.add_child(cabin)
+		cabin.position = Vector3(x,2.22,0.55)
+		cabin.light_color = Color("#ffe4bb")
+		cabin.light_energy = 2.5
+		cabin.omni_range = 4.5
+		var fixture = mesh_box(intro_bus,Vector3(x,2.33,0.2),Vector3(0.9,0.045,0.25),Color("#fff0d4"))
+		fixture.material_override.emission_enabled = true
+		fixture.material_override.emission = Color("#ffe4bb")
+	intro_girl = intro_person(intro_bus,Color("#77715e"),true)
 	intro_girl.position = Vector3(-0.2,1.15,-0.3)
 	intro_children = Node3D.new()
 	intro_bus.add_child(intro_children)
@@ -506,14 +516,26 @@ func start_intro():
 	skip.position = Vector2(18,18)
 	skip.custom_minimum_size = Vector2(130,48)
 	skip.pressed.connect(end_intro)
-func intro_person(parent: Node3D,c: Color):
+func intro_person(parent: Node3D,c: Color,girl := false):
 	var n = Node3D.new()
 	parent.add_child(n)
-	ball(n,Vector3(0,0.8,0),Vector3(0.37,0.44,0.34),Color("#827b69"))
+	var skin = Color("#c9a48a")
+	ball(n,Vector3(0,0.82,0),Vector3(0.37,0.44,0.34),skin)
+	ball(n,Vector3(0,0.94,-0.035),Vector3(0.39,0.25,0.37),Color("#49392e"))
+	for side in [-1,1]:
+		ball(n,Vector3(side*0.082,0.85,0.151),Vector3(0.073,0.035,0.028),Color("#e2d9c9"))
+		ball(n,Vector3(side*0.082,0.85,0.168),Vector3(0.026,0.028,0.014),Color("#37352f"))
+		ball(n,Vector3(side*0.18,0.81,0),Vector3(0.065,0.1,0.07),skin)
+		if girl:
+			ball(n,Vector3(side*0.16,0.68,-0.08),Vector3(0.12,0.4,0.19),Color("#49392e"))
+	ball(n,Vector3(0,0.8,0.17),Vector3(0.055,0.075,0.065),skin)
+	ball(n,Vector3(0,0.735,0.15),Vector3(0.085,0.023,0.025),Color("#94695e"))
+	ball(n,Vector3(0,0.59,0),Vector3(0.15,0.19,0.15),skin)
 	ball(n,Vector3(0,0.39,0),Vector3(0.48,0.65,0.35),c)
 	for side in [-1,1]:
 		ball(n,Vector3(side*0.14,-0.03,0),Vector3(0.18,0.53,0.19),Color("#333732"))
 		ball(n,Vector3(side*0.27,0.4,0.08),Vector3(0.15,0.45,0.17),c)
+		ball(n,Vector3(side*0.27,0.17,0.12),Vector3(0.12,0.15,0.12),skin)
 	return n
 func advance_intro(dt: float):
 	intro_time += dt
@@ -523,8 +545,8 @@ func advance_intro(dt: float):
 	var target = Vector3(0,1.3,0)
 	intro_bus.position.x = -6.0+minf(t,10.0)*0.6
 	if t>=10 and t<20:
-		eye = Vector3(0.8,2.0,3.4)
-		target = Vector3(0,1.75,0)
+		eye = Vector3(0.45,1.98,2.35)
+		target = Vector3(0,1.83,0)
 	elif t>=20 and t<30:
 		intro_girl.position.x = -0.2-(t-20)*0.45
 		eye = Vector3(-1.5,2.3,5.5)
