@@ -140,10 +140,12 @@ func _ready():
 		ui.add_child(button)
 		button.text = ["<",">","Действие","Прыжок"][i]
 		button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT if i<2 else Control.PRESET_BOTTOM_RIGHT)
-		button.offset_left = 20+i*85 if i<2 else -190+(i-2)*85
-		button.offset_right = button.offset_left+78
-		button.offset_top = -95
-		button.offset_bottom = -20
+		button.offset_left = 20+i*112 if i<2 else -248+(i-2)*116
+		button.offset_right = button.offset_left+106
+		button.offset_top = -135
+		button.offset_bottom = -25
+		button.add_theme_font_size_override("font_size", 22 if i>=2 else 36)
+		button.focus_mode = Control.FOCUS_NONE
 		button.button_down.connect(func(): touch[key]=true)
 		button.button_up.connect(func(): touch[key]=false)
 func build_details():
