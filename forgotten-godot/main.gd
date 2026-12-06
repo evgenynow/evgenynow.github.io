@@ -96,6 +96,7 @@ func _ready():
 	var capsule = CapsuleShape3D.new()
 	capsule.radius = 0.23
 	capsule.height = 1.0
+	hero.floor_snap_length = 0.18
 	col.shape = capsule
 	hero.add_child(col)
 	visual = Node3D.new()
@@ -137,7 +138,7 @@ func _ready():
 		var key = ["left","right","act","jump"][i]
 		var button = Button.new()
 		ui.add_child(button)
-		button.text = ["◀","▶","Действие","↑"][i]
+		button.text = ["<",">","Действие","Прыжок"][i]
 		button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT if i<2 else Control.PRESET_BOTTOM_RIGHT)
 		button.offset_left = 20+i*85 if i<2 else -190+(i-2)*85
 		button.offset_right = button.offset_left+78
@@ -184,7 +185,7 @@ func build_details():
 		tag.font_size = 24
 		tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		supplies[names[i]] = item
-	mesh_box(self,Vector3(32,1.6,-0.6),Vector3(2.4,0.16,2.0),Color("#544b42"))
+	solid(Vector3(32,1.6,-0.6),Vector3(2.4,0.16,2.0),Color("#544b42"))
 	mesh_box(self,Vector3(31,0.8,-1.4),Vector3(0.14,1.6,0.14),Color("#544b42"))
 	mesh_box(self,Vector3(33,0.8,-1.4),Vector3(0.14,1.6,0.14),Color("#544b42"))
 	rain = GPUParticles3D.new()
@@ -209,7 +210,7 @@ func _physics_process(dt):
 	hero.velocity.x = move_toward(hero.velocity.x,direction*2.8,dt*12)
 	hero.velocity.y -= 9.8*dt
 	if hero.is_on_floor() and (Input.is_physical_key_pressed(KEY_SPACE) or touch.jump):
-		hero.velocity.y = 5.2
+		hero.velocity.y = 6.8
 	hero.move_and_slide()
 	hero.position.z = 0
 	if direction != 0:
