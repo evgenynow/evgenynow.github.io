@@ -123,7 +123,9 @@ func _ready():
 		mesh_box(visual,Vector3(-0.12+j*0.055,0.1,0.23),Vector3(0.025,0.07,0.025),Color("#b2a08a"))
 	build_details()
 	landscape_pass()
+	street_pass()
 	art_pass()
+	cloth_pass()
 	camera = Camera3D.new()
 	add_child(camera)
 	camera.position = Vector3(2,2.4,6)
@@ -205,7 +207,7 @@ func build_details():
 	pm.gravity = Vector3(0,-3,0)
 	rain.process_material = pm
 	var drop = BoxMesh.new()
-	drop.size = Vector3(0.012,0.22,0.012)
+	drop.size = Vector3(0.004,0.16,0.004)
 	drop.material = material(Color("#9a9c9b"))
 	rain.draw_pass_1 = drop
 func _physics_process(dt):
@@ -245,8 +247,8 @@ func _physics_process(dt):
 		opened = true
 		gate.queue_free()
 		hint.text = "Проход открыт. Продолжай путь."
-	camera.position = camera.position.lerp(Vector3(hero.position.x+1.5,2.4,6),dt*4)
-	camera.look_at(Vector3(camera.position.x,0.85,0))
+	camera.position = camera.position.lerp(Vector3(hero.position.x+1.2,2.0,5.4),dt*4)
+	camera.look_at(Vector3(camera.position.x,0.95,0))
 	if hero.position.y < -5:
 		hero.position = Vector3(0,1,0)
 
@@ -332,3 +334,53 @@ func landscape_pass():
 	for j in range(7):
 		var stitch = mesh_box(visual,Vector3(-0.24+j*0.027,0.64-j*0.025,0.245),Vector3(0.045,0.012,0.025),Color("#b7aa91"))
 		stitch.rotation.z = 0.6
+
+func cylinder_part(parent: Node3D, p: Vector3, radius: float, h: float, c: Color):
+	var n = MeshInstance3D.new()
+	var m = CylinderMesh.new()
+	m.top_radius = radius
+	m.bottom_radius = radius
+	m.height = h
+	m.radial_segments = 20
+	n.mesh = m
+	n.material_override = material(c)
+	parent.add_child(n)
+	n.position = p
+	return n
+func street_pass():
+	for x in [4,18,28,40]:
+		var bin = solid(Vector3(x,0.48,-1.05),Vector3(0.65,0.96,0.65),Color("#494d39"))
+		bin.get_child(0).hide()
+		cylinder_part(bin,Vector3.ZERO,0.33,0.96,Color("#4c503d"))
+		cylinder_part(bin,Vector3(0,0.49,0),0.38,0.08,Color("#77715e"))
+		for j in range(3):
+			cylinder_part(bin,Vector3(0,-0.3+j*0.3,0),0.345,0.035,Color("#756452"))
+	for x in [12,25,36]:
+		cylinder_part(self,Vector3(x,0.018,0.7),0.48,0.025,Color("#514c43"))
+		for j in range(7):
+			mesh_box(self,Vector3(x-0.3+j*0.1,0.035,0.7),Vector3(0.025,0.018,0.6),Color("#282824"))
+	for x in [10,23,39]:
+		var car = Node3D.new()
+		add_child(car)
+		car.position = Vector3(x,0,4.7)
+		mesh_box(car,Vector3(0,0.65,0),Vector3(3.2,0.65,1.5),Color("#655047"))
+		mesh_box(car,Vector3(-0.2,1.15,0),Vector3(1.7,0.45,1.3),Color("#333b3d"))
+		for side in [-1,1]:
+			for end in [-1,1]:
+				var wheel = cylinder_part(car,Vector3(end*1.05,0.36,side*0.73),0.34,0.18,Color("#242322"))
+				wheel.rotation_degrees.x = 90
+		for side in [-1,1]:
+			var lamp = mesh_box(car,Vector3(1.62,0.72,side*0.48),Vector3(0.04,0.2,0.36),Color("#e4c28d"))
+			lamp.material_override.emission_enabled = true
+			lamp.material_override.emission = Color("#d6aa73")
+func cloth_pass():
+	var shader = preload("res://cloth.gdshader")
+	for n in visual.find_children("*","MeshInstance3D",true,false):
+		var old = n.material_override
+		if old is ShaderMaterial:
+			var c: Color = old.get_shader_parameter("tint")
+			if c.get_luminance()>0.12:
+				var mat = ShaderMaterial.new()
+				mat.shader = shader
+				mat.set_shader_parameter("tint",c)
+				n.material_override = mat
