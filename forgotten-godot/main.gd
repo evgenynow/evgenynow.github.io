@@ -70,24 +70,24 @@ func _ready():
 	var env = WorldEnvironment.new()
 	env.environment = Environment.new()
 	env.environment.background_mode = Environment.BG_COLOR
-	env.environment.background_color = Color("#171a19")
+	env.environment.background_color = Color("#303c50")
 	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.environment.ambient_light_color = Color("#9a9a8b")
-	env.environment.ambient_light_energy = 0.38
+	env.environment.ambient_light_color = Color("#c4cce1")
+	env.environment.ambient_light_energy = 0.72
 	env.environment.fog_enabled = true
-	env.environment.fog_light_color = Color("#343b38")
-	env.environment.fog_density = 0.055
+	env.environment.fog_light_color = Color("#53647a")
+	env.environment.fog_density = 0.028
 	add_child(env)
 	var sun = DirectionalLight3D.new()
 	add_child(sun)
 	sun.rotation_degrees = Vector3(-48,-35,0)
 	sun.light_color = Color("#b9b9aa")
 	sun.shadow_enabled = true
-	sun.light_energy = 0.32
-	solid(Vector3(20,-0.25,0),Vector3(48,0.5,5),Color("#45413b"))
+	sun.light_energy = 0.85
+	solid(Vector3(20,-0.25,0),Vector3(48,0.5,5),Color("#55596a"))
 	for i in range(24):
 		var x = float(i)*2-3
-		solid(Vector3(x,3,-3),Vector3(1.97,6,0.5),Color("#514b43").lightened(float(i%4)*0.035))
+		solid(Vector3(x,3,-3),Vector3(1.97,6,0.5),Color("#78615c").lightened(float(i%4)*0.035))
 		for j in range(8):
 			mesh_box(self,Vector3(x,float(j)*0.65+0.3,-2.73),Vector3(1.94,0.025,0.03),Color("#292e36"))
 		if i%4==0:
@@ -113,9 +113,9 @@ func _ready():
 	hero.add_child(col)
 	visual = Node3D.new()
 	hero.add_child(visual)
-	var fur = Color("#626d70")
-	ball(visual,Vector3(0,0,0),Vector3(0.58,0.68,0.45),fur)
-	ball(visual,Vector3(0,0.48,0),Vector3(0.65,0.6,0.55),fur)
+	var fur = Color("#8296a6")
+	ball(visual,Vector3(0,0,0),Vector3(0.62,0.68,0.53),fur)
+	ball(visual,Vector3(0,0.48,0),Vector3(0.78,0.72,0.65),fur)
 	for side in [-1,1]:
 		ball(visual,Vector3(side*0.25,0.72,0),Vector3(0.23,0.24,0.19),fur)
 		var leg = Node3D.new()
@@ -153,7 +153,7 @@ func _ready():
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var grading = ShaderMaterial.new()
-	grading.shader = preload("res://grade.gdshader")
+	grading.shader = preload("res://cartoon_grade.gdshader")
 	overlay.material = grading
 	var ui = CanvasLayer.new()
 	game_ui = ui
@@ -185,7 +185,7 @@ func build_details():
 		var x = float(i)-3
 		mesh_box(self,Vector3(x,0.06,-1.85),Vector3(0.97,0.12,0.32),Color("#777778"))
 		for j in range(3):
-			var brick = Color("#60554b").lightened(rng.randf_range(-0.08,0.08))
+			var brick = Color("#8d6c60").lightened(rng.randf_range(-0.08,0.08))
 			mesh_box(self,Vector3(x+float(j%2)*0.18,0.45+float(j)*0.35,-2.46),Vector3(0.92,0.29,0.12),brick)
 		if i%3==0:
 			var puddle = mesh_box(self,Vector3(x,0.012,rng.randf_range(-1.3,1.3)),Vector3(rng.randf_range(0.5,1.5),0.015,0.65),Color("#364954"))
@@ -287,7 +287,7 @@ func art_pass():
 	var rng = RandomNumberGenerator.new()
 	rng.seed = 83
 	for x in [1,11,21,31,41]:
-		var facade = mesh_box(self,Vector3(x,4.7,-3.15),Vector3(9.8,3.8,0.65),Color("#494640"))
+		var facade = mesh_box(self,Vector3(x,4.7,-3.15),Vector3(9.8,3.8,0.65),Color("#716579"))
 		for j in range(3):
 			var wx = x-3+j*3
 			mesh_box(self,Vector3(wx,4.7,-2.77),Vector3(1.05,1.65,0.13),Color("#181e29"))
@@ -486,7 +486,7 @@ func start_intro():
 		var fixture = mesh_box(intro_bus,Vector3(x,2.33,0.2),Vector3(0.9,0.045,0.25),Color("#fff0d4"))
 		fixture.material_override.emission_enabled = true
 		fixture.material_override.emission = Color("#ffe4bb")
-	intro_girl = intro_person(intro_bus,Color("#77715e"),true)
+	intro_girl = intro_person(intro_bus,Color("#d4a044"),true)
 	intro_girl.position = Vector3(-0.2,1.15,-0.3)
 	intro_children = Node3D.new()
 	intro_bus.add_child(intro_children)
